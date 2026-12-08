@@ -4,7 +4,9 @@ namespace App\Providers\Filament;
 
 use App\Enums\CustomizationKey;
 use App\Enums\TablerIcon;
+use App\Filament\Components\Actions\CopyAction;
 use App\Livewire\Passkeys;
+use Carbon\CarbonInterface;
 use Filament\Actions\Action;
 use Filament\Actions\AssociateAction;
 use Filament\Actions\CreateAction;
@@ -17,7 +19,6 @@ use Filament\Forms\Components\Field;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput\Actions\CopyAction;
 use Filament\Forms\Components\TextInput\Actions\HidePasswordAction;
 use Filament\Forms\Components\TextInput\Actions\ShowPasswordAction;
 use Filament\Forms\View\FormsIconAlias;
@@ -64,7 +65,10 @@ class FilamentServiceProvider extends ServiceProvider
 
         $appName = config('app.name', 'Penguin');
 
-        if (strtolower($appName) !== 'penguin') {
+        if (config('panel.demo')) {
+            $time = now()->setMinute(0)->addHour()->diffForHumans(syntax: CarbonInterface::DIFF_ABSOLUTE);
+            $appName = "{$appName} - Reset in {$time}";
+        } elseif (strtolower($appName) !== 'penguin') {
             $appName = "{$appName} - Powered by Penguin";
         }
 
@@ -246,6 +250,7 @@ class FilamentServiceProvider extends ServiceProvider
                 $excludeActions = [
                     'profile',
                     'logout',
+                    'continue', // 2fa setup page
                     'start',
                     'stop',
                     'restart',
