@@ -282,6 +282,8 @@ class PluginResource extends Resource
                     ->hiddenLabel()
                     ->tooltip(trans('admin/plugin.hub.browse'))
                     ->authorize(fn () => user()?->can('create', Plugin::class))
+                    // Penguin: hidden when the Hub is off (empty panel.plugin.hub_url).
+                    ->visible(fn () => filled(config('panel.plugin.hub_url')))
                     ->icon(TablerIcon::BuildingStore)
                     ->url(BrowsePlugins::getUrl()),
                 Action::make('import_from_file')

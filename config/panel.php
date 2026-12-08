@@ -103,6 +103,7 @@ return [
         'max_import_size' => env('PANEL_PLUGIN_MAX_IMPORT_SIZE', 1024 * 1024 * 100),
         // Optional Pelican Hub key for this panel. Only sent to hub_url over https,
         // so the Hub can serve beta builds this panel was explicitly enrolled in.
+        // Penguin: an empty value turns the Hub (plugin browser, egg lookups) off.
         'hub_url' => env('PANEL_PLUGIN_HUB_URL', 'https://hub.pelican.dev'),
         'hub_api_key' => env('PANEL_PLUGIN_HUB_API_KEY'),
     ],
@@ -113,6 +114,10 @@ return [
         'panel_repo' => env('PANEL_RELEASES_PANEL_REPO', 'JamesonRGrieve/penguin-panel'),
         'wings_repo' => env('PANEL_RELEASES_WINGS_REPO', 'JamesonRGrieve/penguin-wings'),
     ],
+
+    // Penguin: where the admin "upload logs" actions post a log excerpt. Upstream hardcodes
+    // logs.pelican.dev; an empty value hides the upload actions.
+    'log_upload_url' => env('PANEL_LOG_UPLOAD_URL', 'https://logs.pelican.dev'),
 
     // Penguin: the documentation lives at docs.pengwings.dev, not pelican.dev/docs.
     'docs_url' => env('PANEL_DOCS_URL', 'https://docs.pengwings.dev'),

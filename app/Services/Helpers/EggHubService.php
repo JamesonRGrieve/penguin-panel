@@ -26,7 +26,8 @@ class EggHubService
      */
     public function findByUuid(string $uuid): ?array
     {
-        if (!Str::isUuid($uuid)) {
+        // Penguin: an empty panel.plugin.hub_url turns the Hub off.
+        if (!Str::isUuid($uuid) || blank(config('panel.plugin.hub_url'))) {
             return null;
         }
 

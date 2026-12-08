@@ -27,12 +27,14 @@ class ViewLogs extends BaseViewLog
             DownloadAction::make(withTooltip: true)
                 ->icon(TablerIcon::FileDownload)->iconButton(),
             Action::make('uploadLogs')
+                // Penguin: the upload target is configurable (panel.log_upload_url); unset hides the action.
+                ->visible(fn () => filled(config('panel.log_upload_url')))
                 ->hiddenLabel()
                 ->icon(TablerIcon::WorldUpload)
                 ->requiresConfirmation()
-                ->tooltip(trans('admin/log.actions.upload_tooltip', ['url' => 'logs.pelican.dev']))
+                ->tooltip(trans('admin/log.actions.upload_tooltip', ['url' => (string) parse_url((string) config('panel.log_upload_url'), PHP_URL_HOST)]))
                 ->modalHeading(trans('admin/log.actions.upload_logs'))
-                ->modalDescription(fn () => trans('admin/log.actions.upload_logs_description', ['file' => $this->resolveRecordDate(), 'url' => 'https://logs.pelican.dev']))
+                ->modalDescription(fn () => trans('admin/log.actions.upload_logs_description', ['file' => $this->resolveRecordDate(), 'url' => (string) config('panel.log_upload_url')]))
                 ->action(function () {
                     $prefix = config('filament-log-viewer.pattern.prefix', 'laravel-');
                     $extension = config('filament-log-viewer.pattern.extension', '.log');
@@ -58,7 +60,7 @@ class ViewLogs extends BaseViewLog
                             ->asMultipart()
                             ->attach('c', $content)
                             ->attach('e', '14d')
-                            ->post('https://logs.pelican.dev');
+                            ->post((string) config('panel.log_upload_url'));
 
                         if ($response->failed()) {
                             Notification::make()

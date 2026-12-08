@@ -57,7 +57,8 @@ class BrowsePlugins extends Page implements HasTable
 
     public static function canAccess(array $parameters = []): bool
     {
-        return (bool) user()?->can('create', Plugin::class);
+        // Penguin: an empty panel.plugin.hub_url turns the Hub off.
+        return filled(config('panel.plugin.hub_url')) && (bool) user()?->can('create', Plugin::class);
     }
 
     public function getTitle(): string|Htmlable

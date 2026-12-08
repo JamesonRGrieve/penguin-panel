@@ -1029,14 +1029,15 @@ class NodeResource extends Resource
                                 }),
                             Action::make('upload')
                                 ->tooltip(trans('admin/node.diagnostics.upload'))
-                                ->visible(fn (Get $get) => $get('pulled') ?? false)
+                                // Penguin: hidden when no log upload target is configured (panel.log_upload_url).
+                                ->visible(fn (Get $get) => ($get('pulled') ?? false) && filled(config('panel.log_upload_url')))
                                 ->icon(TablerIcon::CloudUpload)
                                 ->action(function (Get $get, Set $set) {
                                     try {
                                         $response = Http::asMultipart()
                                             ->attach('c', $get('log'))
                                             ->attach('e', '14d')
-                                            ->post('https://logs.pelican.dev');
+                                            ->post((string) config('panel.log_upload_url'));
 
                                         if ($response->failed()) {
                                             Notification::make()
