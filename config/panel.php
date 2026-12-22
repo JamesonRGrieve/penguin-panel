@@ -6,6 +6,10 @@ return [
     // Never enable this on a real panel.
     'demo' => env('PANEL_DEMO', false),
 
+    // Never write to the .env file, for setups where it is managed outside the panel.
+    // The settings page and anything else that would change .env are disabled.
+    'env_read_only' => env('PANEL_ENV_READ_ONLY', false),
+
     'auth' => [
         '2fa_required' => env('APP_2FA_REQUIRED', 0),
         // Signed-in devices that haven't been used for this many days are signed out. 0 (the default) disables it.
@@ -99,6 +103,13 @@ return [
         | override this by implementing its own deliver() method.
         */
         'timeout' => env('APP_WEBHOOK_TIMEOUT', 30),
+
+        /*
+        | Webhooks are only delivered to public addresses. List the hosts, addresses or CIDR ranges
+        | on your own network that may receive them too, separated by commas:
+        | APP_WEBHOOK_ALLOWED_HOSTS="n8n.lan,192.168.1.10,10.0.0.0/8"
+        */
+        'allowed_hosts' => array_values(array_filter(array_map('trim', explode(',', (string) env('APP_WEBHOOK_ALLOWED_HOSTS', ''))))),
     ],
 
     'plugin' => [
